@@ -6,6 +6,7 @@ feedback, and carry/zero/negative/signed-overflow flags.
 
 - [Manufacturing RTL](src/project.v)
 - [Pinout, protocol and demonstration](docs/info.md)
+- [Silicon bring-up and acceptance procedure](docs/silicon-bringup.md)
 - [Pin-level RTL and gate tests](test/test.py)
 - [Generated Wokwi adapter](wokwi/alu8.chip.v)
 - [Wokwi project](https://wokwi.com/projects/482824735632529409)
