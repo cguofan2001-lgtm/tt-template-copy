@@ -146,6 +146,41 @@ async def no_edge_no_write_and_repeated_command(dut):
     assert await bus.read() == 0
 
 
+@cocotb.test()
+async def randomized_protocol_scoreboard(dut):
+    """Random mixed commands, controls, enable and reset; observe only pins."""
+    bus = Bus(dut)
+    await bus.reset()
+    rng = random.Random(0x7634A1)
+    a = b = result = 0
+    flags = 2
+    for cycle in range(4096):
+        control, data = rng.randrange(256), rng.randrange(256)
+        enabled = int(rng.randrange(5) != 0)
+        reset_n = int(rng.randrange(64) != 0)
+        dut.ena.value = enabled
+        dut.rst_n.value = reset_n
+        old_result = result
+        if not reset_n:
+            a = b = result = 0
+            flags = 2
+        elif enabled:
+            command = control & 3
+            if command == 1:
+                a = data
+            elif command == 2:
+                b = data
+            elif command == 3:
+                lhs = old_result if control & 32 else a
+                result, flags = reference(lhs, b, (control >> 2) & 7)
+        await bus.tick(control, data)
+        selected = [result, a, b, flags][control >> 6]
+        # Also check the view chosen AT the edge, before read() changes VIEW.
+        await Timer(100, unit="ns")
+        assert int(dut.uo_out.value) == selected, (cycle, control, data)
+        assert [await bus.read(i) for i in range(4)] == [result, a, b, flags]
+
+
 @cocotb.test(skip=os.environ.get("EXHAUSTIVE") != "1")
 async def exhaustive_all_operand_pairs(dut):
     bus = Bus(dut)
