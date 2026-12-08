@@ -1,39 +1,29 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/wokwi_test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# 8-bit ALU and Accumulator — Tiny Tapeout GF 26g
 
-# Tiny Tapeout Wokwi Project Template
+Independent second project by Chen Guofan, targeting one GF180 1x1 tile.
+Registered ALU with shared ADD/SUB, logic, single-bit shifts, accumulator
+feedback, and carry/zero/negative/signed-overflow flags.
 
-- [Read the documentation for project](docs/info.md)
+- [Manufacturing RTL](src/project.v)
+- [Pinout, protocol and demonstration](docs/info.md)
+- [Pin-level RTL and gate tests](test/test.py)
+- [Generated Wokwi adapter](wokwi/alu8.chip.v)
+- [Wokwi project](https://wokwi.com/projects/482824735632529409)
+- [Tiny Tapeout project 7634](https://app.tinytapeout.com/projects/7634)
 
-## What is Tiny Tapeout?
+The existing template revision is not an ALU. Prepare a new revision only
+after RTL, GDS, gate simulation, docs and precheck succeed and the owner reviews it.
+CI success or a merged shuttle PR does not establish manufacture or silicon validation.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+## Verify
 
-To learn more and get started, visit https://tinytapeout.com.
+```
+python scripts/sync_wokwi.py --check
+pip install -r test/requirements.txt
+EXHAUSTIVE=1 make -C test
+```
 
-## Wokwi Projects
-
-Edit the [info.yaml](info.yaml) and change the `wokwi_id` to the ID of your Wokwi project. You can find the ID in the URL of your project, it's the big number after `wokwi.com/projects/`.
-
-The GitHub action will automatically fetch the digital netlist from Wokwi and build the ASIC files.
-
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Icarus Verilog and make are required. GitHub Actions runs the exhaustive RTL
+suite. The GDS workflow uses the official GF180 flow followed by official
+precheck and gate tests. Regenerate Wokwi after RTL changes with
+`python scripts/sync_wokwi.py`; update the hosted demo separately.
