@@ -1,0 +1,25 @@
+name: RTL tests
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: pip install -r test/requirements.txt
+      - name: Verify Wokwi adapter
+        run: python scripts/sync_wokwi.py --check
+      - name: Exhaustive RTL and interface tests
+        run: make -C test
+        env:
+          EXHAUSTIVE: '1'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: rtl-test-results
+          path: test/results.xml
